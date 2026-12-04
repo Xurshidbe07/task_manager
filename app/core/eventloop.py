@@ -13,9 +13,7 @@ build that loop explicitly on Windows. On other platforms nothing changes.
 import asyncio
 import sys
 from collections.abc import Coroutine
-from typing import Any, TypeVar
-
-T = TypeVar("T")
+from typing import Any
 
 
 def selector_loop_factory() -> asyncio.AbstractEventLoop:
@@ -23,7 +21,7 @@ def selector_loop_factory() -> asyncio.AbstractEventLoop:
     return asyncio.SelectorEventLoop()
 
 
-def run(coro: Coroutine[Any, Any, T]) -> T:
+def run[T](coro: Coroutine[Any, Any, T]) -> T:
     """``asyncio.run`` with a loop that psycopg can use on Windows."""
     loop_factory = asyncio.SelectorEventLoop if sys.platform == "win32" else None
     return asyncio.run(coro, loop_factory=loop_factory)
