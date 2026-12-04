@@ -1,0 +1,39 @@
+"""Application settings loaded from environment / .env file."""
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """All runtime configuration in one place.
+
+    Values come from environment variables first, then from `.env`.
+    There is deliberately no default for SECRET_KEY: the app must fail
+    loudly instead of starting with a guessable key.
+    """
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    # --- General ---
+    APP_NAME: str = "Task Management API"
+    ENV: str = "local"
+    DEBUG: bool = True
+    API_V1_PREFIX: str = "/api/v1"
+
+    # --- Database ---
+    DATABASE_URL: str = "postgresql+psycopg://postgres:postgres@localhost:5432/taskdb"
+    DB_ECHO: bool = False
+
+    # --- Security ---
+    SECRET_KEY: str = Field(min_length=32)
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 7
+    PASSWORD_MIN_LENGTH: int = 8
+
+
+settings = Settings()
