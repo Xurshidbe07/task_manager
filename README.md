@@ -69,8 +69,9 @@ app/
 - [x] Skelet: config, DB session, `/health`, `/ready`, Swagger
 - [x] Modellar: `User`, `Task`
 - [x] Alembic migratsiyalar (baza `task_manager`)
-- [ ] Auth: register / login / refresh
-- [ ] RBAC: `get_current_user`, `require_role`
-- [ ] Tasks CRUD
+- [x] Auth: register / login / refresh
+- [x] RBAC: `get_current_user`, `require_role`
+- [x] Tasks CRUD (pagination, filtr, egalik tekshiruvi)
+- [ ] Admin: foydalanuvchilar CRUD
 - [ ] Testlar (coverage 80%+)
 - [ ] Docker + CI + deploy
