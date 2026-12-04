@@ -72,6 +72,8 @@ app/
 - [x] Auth: register / login / refresh
 - [x] RBAC: `get_current_user`, `require_role`
 - [x] Tasks CRUD (pagination, filtr, egalik tekshiruvi)
-- [ ] Admin: foydalanuvchilar CRUD
+- [x] Admin: foydalanuvchilar CRUD, bloklash, rol o'zgartirish
+- [ ] Pytest infratuzilmasi (test baza + conftest)
+- [ ] Docker + CI + deploy
 - [ ] Testlar (coverage 80%+)
 - [ ] Docker + CI + deploy

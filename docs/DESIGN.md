@@ -49,8 +49,8 @@ rolni faqat admin o'zgartiradi. Bu "o'zini admin qilib olish" zaifligini yopadi.
 | Foydalanuvchini faollashtirish/o'chirish | ❌ | ❌ | ✅ |
 | Umumiy statistika | ❌ | ❌ | ✅ |
 
-> **Muhim:** admin **o'zini** oxirgi admin bo'lsa `user`ga tushira olmaydi va o'zini
-> o'chira olmaydi — aks holda tizim "adminsiz" qolib ketadi (lockout).
+> **Muhim:** admin **o'z rolini o'zgartira olmaydi, o'zini bloklay olmaydi va
+> o'chira olmaydi** (`400`) — aks holda tizim "adminsiz" yoki "egasiz" qolib ketadi.
 
 ---
 
@@ -65,9 +65,11 @@ rolni faqat admin o'zgartiradi. Bu "o'zini admin qilib olish" zaifligini yopadi.
 | `email` | `VARCHAR(255)` | UNIQUE, NOT NULL | **lowercase** saqlanadi, login uchun |
 | `password` | `VARCHAR(255)` | NOT NULL | **bcrypt hash** (60 belgi), ochiq parol emas |
 | `role` | `VARCHAR(20)` | NOT NULL, DEFAULT `'user'` | `CHECK (role IN ('user','admin'))` |
+| `is_active` | `BOOLEAN` | NOT NULL, DEFAULT `true` | `false` → login `403`, mavjud token `401` |
+| `created_at` | `TIMESTAMPTZ` | NOT NULL, DEFAULT `now()` | |
 
-> **Keyingi migratsiyalar:** `is_active BOOLEAN`, `created_at`, `updated_at`.
-> Ular Alembic bilan qo'shiladi — boshlang'ich sxema ataylab minimal.
+> **Migratsiyalar:** `is_active` va `created_at` 2-migratsiya bilan qo'shildi
+> (`457e5a3fa6df`). `tasks.created_at` hali yo'q — hozircha `id` bo'yicha saralash yetarli.
 >
 > Email **doim lowercase** saqlanadi va solishtiriladi — `Bob@mail.com` va `bob@mail.com`
 > ikki xil hisob bo'lib qolmasligi uchun (bu ilova darajasida ta'minlanadi).

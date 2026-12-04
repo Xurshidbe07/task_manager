@@ -43,8 +43,8 @@ async def get_current_user(
         raise _unauthorized(str(exc)) from exc
 
     user = await db.get(User, user_id)
-    if user is None:
-        raise _unauthorized("Foydalanuvchi topilmadi")
+    if user is None or not user.is_active:
+        raise _unauthorized("Foydalanuvchi topilmadi yoki faol emas")
 
     return user
 

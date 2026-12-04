@@ -68,6 +68,10 @@ async def login(data: UserLogin, db: AsyncSession = Depends(get_db)) -> TokenPai
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    # Parol to'g'ri, lekin hisob bloklangan.
+    if not user.is_active:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Hisob faol emas")
+
     access, refresh = security.create_token_pair(user.id)
     return TokenPair(access_token=access, refresh_token=refresh)
 

@@ -1,5 +1,7 @@
 """User schemas: separate shapes for input and output."""
 
+from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from app.core.security import BCRYPT_MAX_BYTES
@@ -36,3 +38,20 @@ class UserRead(UserBase):
 
     id: int
     role: Role
+    is_active: bool
+    created_at: datetime
+
+
+class UserRoleUpdate(BaseModel):
+    role: Role
+
+
+class UserStatusUpdate(BaseModel):
+    is_active: bool
+
+
+class UserList(BaseModel):
+    items: list[UserRead]
+    total: int
+    limit: int
+    offset: int
