@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     API_V1_PREFIX: str = "/api/v1"
 
     # --- Database ---
-    DATABASE_URL: str = "postgresql+psycopg://postgres:postgres@localhost:5432/taskdb"
+    DATABASE_URL: str = "postgresql+psycopg://postgres:CHANGE_ME@localhost:5433/task_manager"
     DB_ECHO: bool = False
 
     # --- Security ---

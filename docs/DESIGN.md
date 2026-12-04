@@ -60,36 +60,34 @@ rolni faqat admin o'zgartiradi. Bu "o'zini admin qilib olish" zaifligini yopadi.
 
 | Ustun | Tip | Cheklov | Izoh |
 |---|---|---|---|
-| `id` | `BIGSERIAL` | PK | |
-| `email` | `VARCHAR(255)` | UNIQUE, NOT NULL | **lowercase** saqlanadi |
-| `hashed_password` | `VARCHAR(255)` | NOT NULL | bcrypt hash |
-| `full_name` | `VARCHAR(255)` | NULL | |
-| `role` | `VARCHAR(20)` | NOT NULL, DEFAULT `'user'` | `user` / `admin` |
-| `is_active` | `BOOLEAN` | NOT NULL, DEFAULT `true` | `false` → login rad etiladi |
-| `created_at` | `TIMESTAMPTZ` | NOT NULL, DEFAULT `now()` | |
-| `updated_at` | `TIMESTAMPTZ` | NULL | `onupdate` |
+| `id` | `SERIAL` | PK | |
+| `username` | `VARCHAR(50)` | NOT NULL | ko'rsatiladigan ism |
+| `email` | `VARCHAR(255)` | UNIQUE, NOT NULL | **lowercase** saqlanadi, login uchun |
+| `password` | `VARCHAR(255)` | NOT NULL | **bcrypt hash** (60 belgi), ochiq parol emas |
+| `role` | `VARCHAR(20)` | NOT NULL, DEFAULT `'user'` | `CHECK (role IN ('user','admin'))` |
 
-Indekslar: `uq_users_email` (unique).
-Email **doim lowercase** saqlanadi va solishtiriladi — `Bob@mail.com` va `bob@mail.com`
-ikki xil hisob bo'lib qolmasligi uchun.
+> **Keyingi migratsiyalar:** `is_active BOOLEAN`, `created_at`, `updated_at`.
+> Ular Alembic bilan qo'shiladi — boshlang'ich sxema ataylab minimal.
+>
+> Email **doim lowercase** saqlanadi va solishtiriladi — `Bob@mail.com` va `bob@mail.com`
+> ikki xil hisob bo'lib qolmasligi uchun (bu ilova darajasida ta'minlanadi).
 
 ### 3.2 `tasks`
 
 | Ustun | Tip | Cheklov | Izoh |
 |---|---|---|---|
-| `id` | `BIGSERIAL` | PK | |
+| `id` | `SERIAL` | PK | |
 | `title` | `VARCHAR(200)` | NOT NULL | bo'sh bo'lmaydi |
 | `description` | `TEXT` | NULL | |
-| `status` | `VARCHAR(20)` | NOT NULL, DEFAULT `'todo'` | `todo` / `in_progress` / `done` |
-| `priority` | `SMALLINT` | NOT NULL, DEFAULT `3` | 1 (eng past) … 5 (eng yuqori) |
-| `due_date` | `TIMESTAMPTZ` | NULL | muddat |
-| `owner_id` | `BIGINT` | NOT NULL, FK → `users.id` `ON DELETE CASCADE` | |
-| `created_at` | `TIMESTAMPTZ` | NOT NULL, DEFAULT `now()` | |
-| `updated_at` | `TIMESTAMPTZ` | NULL | |
+| `status` | `VARCHAR(20)` | NOT NULL, DEFAULT `'todo'` | `CHECK (status IN ('todo','in_progress','done'))` |
+| `user_id` | `INTEGER` | NOT NULL, FK → `users.id` `ON DELETE CASCADE` | egasi |
 
 Indekslar:
-- `ix_tasks_owner_status (owner_id, status)` — "mening bajarilgan vazifalarim" so'rovi uchun
-- `ix_tasks_owner_created (owner_id, created_at DESC)` — ro'yxat + saralash uchun
+- `ix_tasks_user_id (user_id)` — "mening vazifalarim" so'rovi uchun
+- `ix_tasks_user_status (user_id, status)` — status bo'yicha filtr
+
+> **Keyingi migratsiyalar:** `priority SMALLINT`, `due_date TIMESTAMPTZ`,
+> `created_at`, `updated_at`.
 
 > **Nega `status` uchun alohida `task_status` jadvali emas?** Statuslar soni qat'iy va
 > kodda enum sifatida ishlatiladi; alohida jadval har so'rovga JOIN qo'shardi.
@@ -113,7 +111,7 @@ faqat `jti` payloadda bo'ladi, keyin jadval qo'shiladi — bu loyihaning "chuqur
 ### 3.4 Munosabatlar
 
 ```
-users 1 ──── N tasks        (users.id = tasks.owner_id)
+users 1 ──── N tasks        (users.id = tasks.user_id)
 users 1 ──── N refresh_tokens
 ```
 
