@@ -1,0 +1,22 @@
+"""Token schemas."""
+
+from pydantic import BaseModel, Field
+
+
+class TokenPair(BaseModel):
+    """Login javobi: ikkala token."""
+
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+
+
+class TokenResponse(BaseModel):
+    """`/auth/refresh` javobi: faqat yangi access token."""
+
+    access_token: str
+    token_type: str = "bearer"
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str = Field(min_length=1)
