@@ -7,6 +7,9 @@ src = ["app", "tests"]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 ignore = ["B008"]  # FastAPI Depends() in defaults is intentional
 
+[tool.ruff.lint.isort]
+known-first-party = ["app", "tests"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
