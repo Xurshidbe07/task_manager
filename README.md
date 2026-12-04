@@ -30,8 +30,12 @@ Copy-Item .env.example .env
 docker compose up -d
 
 # 5. Serverni ishga tushirish
-uvicorn app.main:app --reload
+python run.py
 ```
+
+> **Windows:** `run.py` kerak — u psycopg uchun `SelectorEventLoop` tanlaydi
+> (standart `ProactorEventLoop` async ulanishni qo'llamaydi).
+> Linux/macOS'da `uvicorn app.main:app --reload` ham ishlaydi.
 
 - Swagger: http://127.0.0.1:8000/docs
 - Health: http://127.0.0.1:8000/health
@@ -63,8 +67,8 @@ app/
 
 - [x] Tizim dizayni (`docs/DESIGN.md`)
 - [x] Skelet: config, DB session, `/health`, `/ready`, Swagger
-- [ ] Modellar: `User`, `Task`
-- [ ] Alembic migratsiyalar
+- [x] Modellar: `User`, `Task`
+- [x] Alembic migratsiyalar (baza `task_manager`)
 - [ ] Auth: register / login / refresh
 - [ ] RBAC: `get_current_user`, `require_role`
 - [ ] Tasks CRUD

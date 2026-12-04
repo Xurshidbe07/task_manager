@@ -1,4 +1,3 @@
-import asyncio
 from logging.config import fileConfig
 
 from alembic import context
@@ -7,6 +6,7 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from app.core.config import settings
+from app.core.eventloop import run as run_async
 from app.db.base import Base
 
 # Barcha modellarni import qilish SHART: aks holda Base.metadata bo'sh bo'ladi
@@ -64,7 +64,7 @@ async def run_async_migrations() -> None:
 
 
 def run_migrations_online() -> None:
-    asyncio.run(run_async_migrations())
+    run_async(run_async_migrations())
 
 
 if context.is_offline_mode():
