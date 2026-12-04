@@ -129,13 +129,17 @@ muddati  ──▶ 401 ──▶ POST /auth/refresh (refresh token) ──▶ ya
 ### Token payload
 
 ```json
-{ "sub": "42", "role": "user", "type": "access", "jti": "...", "iat": 1730000000, "exp": 1730001800 }
+{ "sub": "42", "type": "access", "jti": "...", "iat": 1730000000, "exp": 1730001800 }
 ```
 
 - `sub` — user id (string, JWT spetsifikatsiyasi bo'yicha)
 - `type` — `access` yoki `refresh`. **Refresh token bilan oddiy endpointga kirib
   bo'lmaydi** va aksincha — bu eng ko'p uchraydigan xatoning oldini oladi.
 - `jti` — tokenni individual bekor qilish uchun (rotation/blacklist)
+
+> **Rol tokenga yozilmaydi.** Rol har so'rovda bazadan o'qiladi. Aks holda admin
+> foydalanuvchini `user`ga tushirsa ham, uning eski tokeni 30 daqiqa davomida
+> eski ruxsat bilan ishlayverardi.
 
 ### Qoidalar
 
