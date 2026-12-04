@@ -1,11 +1,10 @@
 """System endpoints: liveness and readiness probes."""
 
+from app.db.session import get_db
 from fastapi import APIRouter, Depends, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.db.session import get_db
 
 router = APIRouter(tags=["system"])
 
