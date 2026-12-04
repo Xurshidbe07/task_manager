@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}{{ code }} · {{ APP_NAME }}{% endblock %}
+{% block body_class %}min-h-full bg-canvas{% endblock %}
+
+{% block body %}
+<div class="flex min-h-screen flex-col items-center justify-center px-5 py-10">
+  <a href="/" class="flex items-center gap-2.5">
+    <span class="grid h-9 w-9 place-items-center rounded-[11px] bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 text-white shadow-sm">
+      <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <span class="text-[15px] font-semibold tracking-tight text-ink-900">{{ APP_NAME }}</span>
+  </a>
+
+  <div class="card mt-8 w-full max-w-md p-8 text-center">
+    <p class="text-[56px] font-semibold leading-none tracking-[-0.05em] text-ink-200">{{ code }}</p>
+    <h1 class="mt-4 text-lg font-semibold tracking-tight text-ink-900">{{ title }}</h1>
+    <p class="mx-auto mt-2 max-w-sm text-[13px] leading-relaxed text-ink-500">{{ message }}</p>
+    <div class="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
+      <a href="/dashboard" class="btn btn-primary">{{ icon("dashboard", "h-4 w-4") }} Bosh sahifa</a>
+      <a href="/docs" target="_blank" rel="noopener" class="btn btn-outline">{{ icon("layers", "h-4 w-4 text-ink-400") }} API hujjati</a>
+    </div>
+  </div>
+
+  <p class="mt-6 text-[10px] text-ink-400">© 2026 {{ APP_NAME }}. Portfolio loyihasi.</p>
+</div>
+{% endblock %}

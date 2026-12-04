@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block body %}
+<div class="min-h-screen">
+  <div id="sidebar-overlay" class="fixed inset-0 z-30 hidden bg-ink-900/30 backdrop-blur-[1px] lg:hidden" data-sidebar-close></div>
+
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-[248px] -translate-x-full flex-col border-r border-line bg-white transition-transform duration-200 ease-out lg:translate-x-0" aria-label="Asosiy navigatsiya">
+    <div class="flex h-16 shrink-0 items-center justify-between px-4">
+      <a href="/dashboard" class="flex items-center gap-2.5">
+        <span class="grid h-8 w-8 place-items-center rounded-[10px] bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 text-white shadow-sm">
+          <svg class="h-[17px] w-[17px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="text-[15px] font-semibold tracking-tight text-ink-900">TaskFlow</span>
+        <span class="rounded-md border border-line bg-ink-50 px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-ink-400">beta</span>
+      </a>
+      <button type="button" class="btn-icon lg:hidden" data-sidebar-close aria-label="Menyuni yopish">
+        {{ icon("x") }}
+      </button>
+    </div>
+
+    <div class="shrink-0 px-3">
+      <div class="flex items-center gap-2.5 rounded-xl border border-line bg-white p-2.5 shadow-card">
+        <span class="avatar h-8 w-8 rounded-lg text-[11px] {{ user.id|avatar_class }}">{{ user.username|initials }}</span>
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-xs font-semibold text-ink-800">{{ user.username }}</p>
+          <p class="truncate text-2xs text-ink-400">Shaxsiy ish maydoni</p>
+        </div>
+        {{ icon("chevron-down", "h-3.5 w-3.5 shrink-0 text-ink-300") }}
+      </div>
+    </div>
+
+    <nav class="mt-5 flex-1 overflow-y-auto px-3 pb-4">
+      <p class="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-ink-400">Asosiy</p>
+      <div class="space-y-0.5">
+        <a href="/dashboard" class="nav-link {{ 'nav-link-active' if active_nav == 'dashboard' }}">
+          {{ icon("dashboard", "nav-icon") }} Boshqaruv
+        </a>
+        <a href="/board" class="nav-link {{ 'nav-link-active' if active_nav == 'board' }}">
+          {{ icon("kanban", "nav-icon") }} Kanban
+        </a>
+        <a href="/dashboard" class="nav-link">
+          {{ icon("list", "nav-icon") }} Vazifalar
+        </a>
+      </div>
+
+      {% if user.role == "admin" %}
+      <p class="mt-5 px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-ink-400">Boshqaruv</p>
+      <div class="space-y-0.5">
+        <a href="/admin/users" class="nav-link {{ 'nav-link-active' if active_nav == 'admin' }}">
+          {{ icon("users", "nav-icon") }} Foydalanuvchilar
+        </a>
+      </div>
+      {% endif %}
+
+      <p class="mt-5 px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-ink-400">Resurslar</p>
+      <div class="space-y-0.5">
+        <a href="/docs" target="_blank" rel="noopener" class="nav-link">
+          {{ icon("layers", "nav-icon") }} API hujjati
+          {{ icon("external", "ml-auto h-3.5 w-3.5 text-ink-300") }}
+        </a>
+        <a href="https://github.com/Xurshidbe07/task_manager" target="_blank" rel="noopener" class="nav-link">
+          {{ icon("external", "nav-icon") }} GitHub
+        </a>
+      </div>
+    </nav>
+
+    <div class="mt-auto shrink-0">
+      <div class="mx-3 mb-3 rounded-xl bg-ink-900 p-3.5 text-white">
+        <div class="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-white/50">
+          {{ icon("sparkles", "h-3.5 w-3.5 text-indigo-300") }} Tezkor amal
+        </div>
+        <p class="mt-2 text-xs font-medium leading-relaxed text-white/90">Yangi vazifa qo'shing va bugungi ishni boshlang.</p>
+        <button type="button" class="btn btn-sm mt-3 w-full bg-white text-ink-900 hover:bg-ink-100" data-modal-open="task-modal">
+          {{ icon("plus", "h-3.5 w-3.5") }} Vazifa qo'shish
+        </button>
+      </div>
+
+      <div class="border-t border-line p-3">
+        <div class="flex items-center gap-2.5">
+          <span class="avatar h-8 w-8 text-[11px] {{ user.id|avatar_class }}">{{ user.username|initials }}</span>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-xs font-semibold text-ink-800">{{ user.username }}</p>
+            <p class="truncate text-2xs text-ink-400">{{ ROLE_LABELS.get(user.role, user.role) }}</p>
+          </div>
+          <form method="post" action="/logout">
+            <button type="submit" class="btn-icon" title="Chiqish" aria-label="Hisobdan chiqish">
+              {{ icon("logout") }}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="lg:pl-[248px]">
+    <header class="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-md">
+      <div class="flex h-16 items-center gap-2 px-4 sm:px-6 lg:px-8">
+        <button type="button" class="btn-icon -ml-1 lg:hidden" data-sidebar-toggle aria-label="Menyuni ochish">
+          {{ icon("menu", "h-5 w-5") }}
+        </button>
+
+        <div class="min-w-0">
+          <p class="hidden text-[10px] font-medium uppercase tracking-[0.08em] text-ink-400 sm:block">TaskFlow / {{ page_title }}</p>
+          <h1 class="truncate text-[14px] font-semibold tracking-tight text-ink-900">{{ page_title }}</h1>
+        </div>
+
+        <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <form action="{{ request.url.path }}" method="get" class="relative hidden md:block" role="search">
+            <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-400">
+              {{ icon("search", "h-3.5 w-3.5") }}
+            </span>
+            <input class="input h-8 w-52 pl-8 pr-8 text-xs" type="search" name="search" value="{{ search or '' }}" placeholder="Vazifa qidirish..." aria-label="Qidirish" data-search-input>
+            <kbd class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-line bg-ink-50 px-1 text-[9px] font-medium text-ink-400">/</kbd>
+          </form>
+
+          <button type="button" class="btn btn-sm btn-primary hidden sm:inline-flex" data-modal-open="task-modal">
+            {{ icon("plus", "h-3.5 w-3.5") }} Yangi vazifa
+          </button>
+
+          <div class="relative">
+            <button type="button" class="btn-icon" data-popover-toggle="notifications" aria-label="Bildirishnomalar" aria-expanded="false">
+              {{ icon("bell", "h-[18px] w-[18px]") }}
+            </button>
+            <div id="notifications-popover" class="absolute right-0 top-10 hidden w-64 rounded-xl border border-line bg-white p-3 shadow-pop">
+              <p class="text-xs font-semibold text-ink-800">Bildirishnomalar</p>
+              <p class="mt-1 text-2xs leading-relaxed text-ink-400">Hozircha yangi bildirishnoma yo'q. Vazifalar bo'yicha o'zgarishlar shu yerda ko'rinadi.</p>
+            </div>
+          </div>
+
+          <span class="mx-0.5 hidden h-5 w-px bg-line sm:block"></span>
+          <span class="avatar h-8 w-8 text-[11px] {{ user.id|avatar_class }}" title="{{ user.username }}">{{ user.username|initials }}</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-[1440px] px-4 pb-14 pt-6 sm:px-6 lg:px-8">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+{% include "partials/task_modal.html" %}
+{% include "partials/confirm_modal.html" %}
+{% endblock %}

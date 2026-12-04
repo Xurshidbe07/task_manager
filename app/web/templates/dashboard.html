@@ -1,0 +1,262 @@
+{% extends "layouts/app.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}Boshqaruv · {{ APP_NAME }}{% endblock %}
+
+{% macro dash_url(status=none, page_num=1) -%}
+/dashboard?{% if status %}status={{ status }}&{% endif %}{% if search %}search={{ search|urlencode }}&{% endif %}page={{ page_num }}
+{%- endmacro %}
+
+{% block content %}
+<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <h2 class="text-[22px] font-semibold tracking-[-0.02em] text-ink-900">{{ greeting }}, {{ user.username }} <span class="inline-block translate-y-[-1px]">👋</span></h2>
+    <p class="mt-1 text-[13px] text-ink-500">Bugun {{ today }}. Vazifalaringiz holatini bir nazarda ko'ring.</p>
+  </div>
+  <div class="flex shrink-0 items-center gap-2">
+    <a href="/board" class="btn btn-outline">
+      {{ icon("kanban", "h-4 w-4 text-ink-400") }} Kanban
+    </a>
+    <button type="button" class="btn btn-primary" data-modal-open="task-modal">
+      {{ icon("plus", "h-4 w-4") }} Yangi vazifa
+    </button>
+  </div>
+</div>
+
+<div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+  <div class="card p-4">
+    <div class="flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-ink-500">Jami vazifalar</p>
+        <p class="mt-1.5 text-[26px] font-semibold leading-none tracking-tight text-ink-900">{{ stats.total }}</p>
+      </div>
+      <span class="grid h-9 w-9 place-items-center rounded-lg bg-indigo-50 text-indigo-600">{{ icon("layers", "h-[18px] w-[18px]") }}</span>
+    </div>
+    <p class="mt-3 flex items-center gap-1.5 text-2xs text-ink-400">
+      <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span> Barcha vazifalar
+    </p>
+  </div>
+
+  <div class="card p-4">
+    <div class="flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-ink-500">Rejada</p>
+        <p class="mt-1.5 text-[26px] font-semibold leading-none tracking-tight text-ink-900">{{ stats.todo }}</p>
+      </div>
+      <span class="grid h-9 w-9 place-items-center rounded-lg bg-amber-50 text-amber-600">{{ icon("clock", "h-[18px] w-[18px]") }}</span>
+    </div>
+    <p class="mt-3 flex items-center gap-1.5 text-2xs text-ink-400">
+      <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span> Boshlanishi kutilmoqda
+    </p>
+  </div>
+
+  <div class="card p-4">
+    <div class="flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-ink-500">Jarayonda</p>
+        <p class="mt-1.5 text-[26px] font-semibold leading-none tracking-tight text-ink-900">{{ stats.in_progress }}</p>
+      </div>
+      <span class="grid h-9 w-9 place-items-center rounded-lg bg-sky-50 text-sky-600">{{ icon("loader", "h-[18px] w-[18px]") }}</span>
+    </div>
+    <p class="mt-3 flex items-center gap-1.5 text-2xs text-ink-400">
+      <span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span> Hozir bajarilmoqda
+    </p>
+  </div>
+
+  <div class="card p-4">
+    <div class="flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-ink-500">Bajarildi</p>
+        <p class="mt-1.5 text-[26px] font-semibold leading-none tracking-tight text-ink-900">{{ stats.done }}</p>
+      </div>
+      <span class="grid h-9 w-9 place-items-center rounded-lg bg-emerald-50 text-emerald-600">{{ icon("check-circle", "h-[18px] w-[18px]") }}</span>
+    </div>
+    <p class="mt-3 flex items-center gap-1.5 text-2xs text-ink-400">
+      <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> {{ done_pct }}% bajarilgan
+    </p>
+  </div>
+</div>
+
+<div class="mt-3 grid gap-3 xl:grid-cols-3">
+  <section class="card xl:col-span-2">
+    <div class="flex flex-col gap-3 border-b border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <div>
+        <h2 class="text-sm font-semibold text-ink-900">{{ "Barcha vazifalar" if is_admin else "Mening vazifalarim" }}</h2>
+        <p class="mt-0.5 text-2xs text-ink-400">{{ total }} ta vazifa{% if search %} · "{{ search }}" bo'yicha{% endif %}</p>
+      </div>
+      <nav class="flex -space-x-px overflow-x-auto rounded-lg border border-line bg-white p-0.5" aria-label="Holat bo'yicha filtr">
+        <a href="{{ dash_url(None) }}" class="whitespace-nowrap rounded-md px-2.5 py-1 text-2xs font-medium transition-colors {{ 'bg-ink-900 text-white' if not status_filter else 'text-ink-500 hover:bg-ink-50' }}">Barchasi</a>
+        {% for key, meta in STATUS_META.items() %}
+        <a href="{{ dash_url(key) }}" class="whitespace-nowrap rounded-md px-2.5 py-1 text-2xs font-medium transition-colors {{ 'bg-ink-900 text-white' if status_filter == key else 'text-ink-500 hover:bg-ink-50' }}">{{ meta.label }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[620px] border-collapse">
+        <thead>
+          <tr>
+            <th class="th pl-5">Vazifa</th>
+            <th class="th">Holat</th>
+            {% if is_admin %}<th class="th">Egasi</th>{% endif %}
+            <th class="th">ID</th>
+            <th class="th pr-5 text-right">Amal</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {% for task in tasks %}
+          {% set meta = STATUS_META[task.status] %}
+          {% set owner_name = owners.get(task.user_id, "#" ~ task.user_id) if is_admin else user.username %}
+          <tr class="task-row group">
+            <td class="td pl-5">
+              <div class="flex items-center gap-3">
+                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg {{ meta.soft }}">
+                  {{ icon(meta.icon, "h-4 w-4") }}
+                </span>
+                <div class="min-w-0">
+                  <p class="truncate text-[13px] font-medium text-ink-900">{{ task.title }}</p>
+                  <p class="mt-0.5 max-w-[380px] truncate text-2xs text-ink-400">{{ task.description or "Izoh qo'shilmagan" }}</p>
+                </div>
+              </div>
+            </td>
+            <td class="td">
+              <span class="badge {{ meta.badge }}">
+                <span class="h-1.5 w-1.5 rounded-full {{ meta.dot }}"></span>{{ meta.label }}
+              </span>
+            </td>
+            {% if is_admin %}
+            <td class="td">
+              <div class="flex items-center gap-2">
+                <span class="avatar h-6 w-6 text-[9px] {{ task.user_id|avatar_class }}">{{ owner_name|initials }}</span>
+                <span class="max-w-[120px] truncate text-xs text-ink-600">{{ owner_name }}</span>
+              </div>
+            </td>
+            {% endif %}
+            <td class="td"><span class="text-xs tabular-nums text-ink-400">#{{ task.id }}</span></td>
+            <td class="td pr-5">
+              <div class="flex items-center justify-end gap-0.5 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+                <button type="button" class="btn-icon h-7 w-7" title="Tahrirlash" aria-label="{{ task.title }} vazifasini tahrirlash"
+                        data-task-edit data-id="{{ task.id }}" data-title="{{ task.title }}" data-description="{{ task.description or '' }}" data-status="{{ task.status }}">
+                  {{ icon("pencil", "h-3.5 w-3.5") }}
+                </button>
+                <button type="button" class="btn-icon h-7 w-7 hover:bg-rose-50 hover:text-rose-600" title="O'chirish" aria-label="{{ task.title }} vazifasini o'chirish"
+                        data-task-delete data-id="{{ task.id }}" data-title="{{ task.title }}">
+                  {{ icon("trash", "h-3.5 w-3.5") }}
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="{{ 5 if is_admin else 4 }}" class="px-5 py-16 text-center">
+              <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-ink-50 text-ink-300">
+                {{ icon("inbox", "h-6 w-6") }}
+              </div>
+              <p class="mt-3 text-sm font-medium text-ink-800">Vazifa topilmadi</p>
+              <p class="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-ink-400">
+                {% if search or status_filter %}Filtrga mos vazifa yo'q. Filtrni tozalab ko'ring.{% else %}Birinchi vazifani qo'shib, ishni boshlang.{% endif %}
+              </p>
+              <button type="button" class="btn btn-outline btn-sm mt-4" data-modal-open="task-modal">
+                {{ icon("plus", "h-3.5 w-3.5") }} Yangi vazifa
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex flex-col gap-2 border-t border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <p class="text-2xs text-ink-400">
+        {% if total %}Jami {{ total }} tadan {{ first_index }}–{{ last_index }} ko'rsatilmoqda{% else %}Hozircha vazifa yo'q{% endif %}
+      </p>
+      <div class="flex items-center gap-1.5">
+        <a href="{{ dash_url(status_filter, page - 1) if page > 1 else '#' }}"
+           class="btn btn-outline btn-sm {{ 'pointer-events-none opacity-40' if page <= 1 }}"
+           {% if page <= 1 %}aria-disabled="true" tabindex="-1"{% endif %}>
+          {{ icon("chevron-left", "h-3.5 w-3.5") }} Oldingi
+        </a>
+        <span class="px-1 text-2xs tabular-nums text-ink-400">{{ page }} / {{ pages }}</span>
+        <a href="{{ dash_url(status_filter, page + 1) if page < pages else '#' }}"
+           class="btn btn-outline btn-sm {{ 'pointer-events-none opacity-40' if page >= pages }}"
+           {% if page >= pages %}aria-disabled="true" tabindex="-1"{% endif %}>
+          Keyingi {{ icon("chevron-right", "h-3.5 w-3.5") }}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="space-y-3">
+    <section class="card p-5">
+      <div class="flex items-start justify-between">
+        <div>
+          <h2 class="text-sm font-semibold text-ink-900">Bajarilish</h2>
+          <p class="mt-0.5 text-2xs text-ink-400">Barcha vazifalar bo'yicha</p>
+        </div>
+        <span class="badge bg-indigo-50 text-indigo-700 ring-indigo-600/15">{{ done_pct }}%</span>
+      </div>
+
+      <div class="mt-5 flex items-center gap-5">
+        <div class="grid h-28 w-28 shrink-0 place-items-center rounded-full" style="background: conic-gradient(#4f46e5 {{ done_pct }}%, #eef0f4 0);">
+          <div class="grid h-[86px] w-[86px] place-items-center rounded-full bg-white text-center">
+            <div>
+              <p class="text-xl font-semibold tracking-tight text-ink-900">{{ done_pct }}%</p>
+              <p class="text-[10px] text-ink-400">bajarildi</p>
+            </div>
+          </div>
+        </div>
+        <div class="min-w-0 flex-1 space-y-3">
+          {% for key, meta in STATUS_META.items() %}
+          <div>
+            <div class="flex items-center justify-between text-2xs">
+              <span class="flex items-center gap-1.5 text-ink-500"><span class="h-1.5 w-1.5 rounded-full {{ meta.dot }}"></span>{{ meta.label }}</span>
+              <span class="font-medium tabular-nums text-ink-600">{{ stats[key] }}</span>
+            </div>
+            <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink-100">
+              <div class="h-full rounded-full {{ meta.bar }}" style="width: {{ status_pcts[key] }}%"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="mt-4 flex gap-2 rounded-lg bg-ink-50 p-3 text-2xs leading-relaxed text-ink-500">
+        {{ icon("sparkles", "mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-500") }}
+        <p>
+          {% if stats.total == 0 %}
+          Birinchi vazifani qo'shing — kichik qadam ham natija.
+          {% elif done_pct >= 70 %}
+          Zo'r natija! Ishning katta qismi bajarilgan, tempni saqlang.
+          {% elif done_pct >= 40 %}
+          Yaxshi ketmoqda. Jarayondagi vazifalarni yakunlashga e'tibor bering.
+          {% else %}
+          Eng muhim vazifadan boshlang; kichik qadamlar katta natija beradi.
+          {% endif %}
+        </p>
+      </div>
+    </section>
+
+    <section class="card p-5">
+      <h2 class="text-sm font-semibold text-ink-900">Tezkor amallar</h2>
+      <div class="mt-3 grid gap-2">
+        <button type="button" class="btn btn-outline justify-start" data-modal-open="task-modal">
+          <span class="text-indigo-500">{{ icon("plus", "h-4 w-4") }}</span> Yangi vazifa
+          <span class="ml-auto kbd">N</span>
+        </button>
+        <a href="/board" class="btn btn-outline justify-start">
+          <span class="text-sky-500">{{ icon("kanban", "h-4 w-4") }}</span> Kanban taxtasi
+          {{ icon("arrow-right", "ml-auto h-3.5 w-3.5 text-ink-300") }}
+        </a>
+        <a href="/docs" target="_blank" rel="noopener" class="btn btn-outline justify-start">
+          <span class="text-emerald-500">{{ icon("layers", "h-4 w-4") }}</span> API hujjati
+          {{ icon("external", "ml-auto h-3.5 w-3.5 text-ink-300") }}
+        </a>
+      </div>
+    </section>
+  </div>
+</div>
+
+<button type="button" class="fixed bottom-5 right-5 z-20 grid h-12 w-12 place-items-center rounded-full bg-ink-900 text-white shadow-pop sm:hidden" data-modal-open="task-modal" aria-label="Yangi vazifa qo'shish">
+  {{ icon("plus", "h-5 w-5") }}
+</button>
+{% endblock %}

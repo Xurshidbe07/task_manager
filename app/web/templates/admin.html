@@ -1,0 +1,132 @@
+{% extends "layouts/app.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}Foydalanuvchilar · {{ APP_NAME }}{% endblock %}
+
+{% macro admin_url(page_num=1) -%}
+/admin/users?{% if search %}search={{ search|urlencode }}&{% endif %}page={{ page_num }}
+{%- endmacro %}
+
+{% block content %}
+<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <h2 class="text-[22px] font-semibold tracking-[-0.02em] text-ink-900">Foydalanuvchilar</h2>
+    <p class="mt-1 text-[13px] text-ink-500">Rollar va hisob holatini boshqaring. Faqat administratorlar uchun.</p>
+  </div>
+  <div class="flex shrink-0 items-center gap-2">
+    <span class="badge bg-white text-ink-500 ring-line">{{ icon("users", "h-3.5 w-3.5") }} {{ total }} ta foydalanuvchi</span>
+    <a href="/dashboard" class="btn btn-outline">{{ icon("dashboard", "h-4 w-4 text-ink-400") }} Boshqaruv</a>
+  </div>
+</div>
+
+<div class="mt-4 flex items-start gap-2 rounded-lg border border-sky-200/70 bg-sky-50 px-3 py-2.5 text-2xs leading-relaxed text-sky-800">
+  {{ icon("shield", "mt-0.5 h-3.5 w-3.5 shrink-0") }}
+  <p>Admin o'z rolini yoki hisob holatini o'zgartira olmaydi — bu tizimni "adminsiz" qolishdan himoya qiladi. Foydalanuvchini o'chirsangiz, uning vazifalari ham o'chadi.</p>
+</div>
+
+<section class="card mt-3">
+  <div class="flex flex-col gap-2 border-b border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+    <div>
+      <h3 class="text-sm font-semibold text-ink-900">Hisoblar ro'yxati</h3>
+      <p class="mt-0.5 text-2xs text-ink-400">
+        {% if search %}"{{ search }}" bo'yicha {{ total }} ta natija{% else %}Barcha ro'yxatdan o'tgan foydalanuvchilar{% endif %}
+      </p>
+    </div>
+    {% if search %}
+    <a href="/admin/users" class="btn btn-outline btn-sm">{{ icon("x", "h-3.5 w-3.5") }} Qidiruvni tozalash</a>
+    {% endif %}
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full min-w-[820px] border-collapse">
+      <thead>
+        <tr>
+          <th class="th pl-5">Foydalanuvchi</th>
+          <th class="th">Rol</th>
+          <th class="th">Holat</th>
+          <th class="th">Ro'yxatdan o'tgan</th>
+          <th class="th pr-5 text-right">Amal</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-line">
+        {% for item in users %}
+        {% set is_self = item.id == user.id %}
+        <tr class="task-row group">
+          <td class="td pl-5">
+            <div class="flex items-center gap-3">
+              <span class="avatar h-9 w-9 text-[11px] {{ item.id|avatar_class }}">{{ item.username|initials }}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <p class="truncate text-[13px] font-medium text-ink-900">{{ item.username }}</p>
+                  {% if is_self %}<span class="rounded bg-indigo-50 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-indigo-600">Siz</span>{% endif %}
+                </div>
+                <p class="mt-0.5 truncate text-2xs text-ink-400">{{ item.email }}</p>
+              </div>
+            </div>
+          </td>
+          <td class="td">
+            <select class="input h-8 w-[142px] text-xs" data-user-role="{{ item.id }}" {{ 'disabled' if is_self }} aria-label="{{ item.username }} roli" title="{{ 'O\'z rolingizni o\'zgartira olmaysiz' if is_self else 'Rolni o\'zgartirish' }}">
+              <option value="user" {{ 'selected' if item.role == 'user' }}>Foydalanuvchi</option>
+              <option value="admin" {{ 'selected' if item.role == 'admin' }}>Administrator</option>
+            </select>
+          </td>
+          <td class="td">
+            <div class="flex items-center gap-2">
+              <button type="button" role="switch" aria-checked="{{ 'true' if item.is_active else 'false' }}" aria-label="{{ item.username }} hisobini {{ 'bloklash' if item.is_active else 'faollashtirish' }}"
+                      data-user-status="{{ item.id }}" data-active="{{ 'true' if item.is_active else 'false' }}"
+                      class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors {{ 'bg-emerald-500' if item.is_active else 'bg-ink-200' }} {{ 'cursor-not-allowed opacity-50' if is_self }}"
+                      {{ 'disabled' if is_self }} title="{{ 'O\'zingizni bloklay olmaysiz' if is_self else 'Holatni almashtirish' }}">
+                <span class="inline-block h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform {{ 'translate-x-[18px]' if item.is_active else 'translate-x-[3px]' }}" data-switch-knob></span>
+              </button>
+              <span class="text-2xs font-medium {{ 'text-emerald-600' if item.is_active else 'text-ink-400' }}" data-status-label>{{ "Faol" if item.is_active else "Bloklangan" }}</span>
+            </div>
+          </td>
+          <td class="td">
+            <span class="text-xs tabular-nums text-ink-500">{{ item.created_at|uz_date }}</span>
+          </td>
+          <td class="td pr-5">
+            <div class="flex items-center justify-end gap-1">
+              <span class="badge {{ 'bg-amber-50 text-amber-700 ring-amber-600/15' if item.role == 'admin' else 'bg-ink-50 text-ink-500 ring-line' }}" data-role-badge>
+                {{ "Admin" if item.role == "admin" else "User" }}
+              </span>
+              <button type="button" class="btn-icon h-7 w-7 hover:bg-rose-50 hover:text-rose-600" title="{{ 'O\'zingizni o\'chira olmaysiz' if is_self else 'Foydalanuvchini o\'chirish' }}"
+                      aria-label="{{ item.username }} foydalanuvchisini o'chirish"
+                      data-user-delete="{{ item.id }}" data-username="{{ item.username }}"
+                      {{ 'disabled' if is_self }}>
+                {{ icon("trash", "h-3.5 w-3.5") }}
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="px-5 py-16 text-center">
+            <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-ink-50 text-ink-300">
+              {{ icon("users", "h-6 w-6") }}
+            </div>
+            <p class="mt-3 text-sm font-medium text-ink-800">Foydalanuvchi topilmadi</p>
+            <p class="mt-1 text-xs text-ink-400">Qidiruv so'zini o'zgartirib ko'ring.</p>
+            {% if search %}<a href="/admin/users" class="btn btn-outline btn-sm mt-4">Barchasini ko'rish</a>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="flex flex-col gap-2 border-t border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+    <p class="text-2xs text-ink-400">
+      {% if total %}Jami {{ total }} tadan {{ first_index }}–{{ last_index }} ko'rsatilmoqda{% else %}Hozircha foydalanuvchi yo'q{% endif %}
+    </p>
+    <div class="flex items-center gap-1.5">
+      <a href="{{ admin_url(page - 1) if page > 1 else '#' }}" class="btn btn-outline btn-sm {{ 'pointer-events-none opacity-40' if page <= 1 }}" {% if page <= 1 %}aria-disabled="true" tabindex="-1"{% endif %}>
+        {{ icon("chevron-left", "h-3.5 w-3.5") }} Oldingi
+      </a>
+      <span class="px-1 text-2xs tabular-nums text-ink-400">{{ page }} / {{ pages }}</span>
+      <a href="{{ admin_url(page + 1) if page < pages else '#' }}" class="btn btn-outline btn-sm {{ 'pointer-events-none opacity-40' if page >= pages }}" {% if page >= pages %}aria-disabled="true" tabindex="-1"{% endif %}>
+        Keyingi {{ icon("chevron-right", "h-3.5 w-3.5") }}
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

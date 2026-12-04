@@ -9,3 +9,5 @@ pyjwt
 bcrypt
 email-validator
 python-multipart
+jinja2
+httpx

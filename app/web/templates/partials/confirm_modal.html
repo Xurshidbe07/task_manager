@@ -1,0 +1,24 @@
+{% from "partials/icons.html" import icon %}
+<div id="confirm-modal" class="fixed inset-0 z-[70] hidden" data-modal aria-hidden="true">
+  <div class="fixed inset-0 bg-ink-900/40 backdrop-blur-[2px]" data-modal-close></div>
+  <div class="fixed inset-0 flex items-center justify-center p-4">
+    <div class="relative w-full max-w-sm animate-slide-up rounded-2xl border border-line bg-white p-5 shadow-pop" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+      <div class="flex items-start gap-3">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-rose-50 text-rose-600" data-confirm-icon>
+          {{ icon("alert", "h-[18px] w-[18px]") }}
+        </span>
+        <div class="min-w-0">
+          <h2 id="confirm-title" class="text-sm font-semibold text-ink-900" data-confirm-title>Amalni tasdiqlang</h2>
+          <p id="confirm-message" class="mt-1 text-xs leading-relaxed text-ink-500" data-confirm-message>Bu amalni ortga qaytarib bo'lmaydi.</p>
+        </div>
+      </div>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button type="button" class="btn btn-outline" data-modal-close data-confirm-cancel>Bekor qilish</button>
+        <button type="button" class="btn btn-danger" data-confirm-accept>
+          {{ icon("loader", "hidden h-4 w-4 animate-spin") }}
+          <span data-confirm-label>O'chirish</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

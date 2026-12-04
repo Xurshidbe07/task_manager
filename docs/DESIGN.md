@@ -13,7 +13,7 @@ REST API. Autentifikatsiya **JWT** orqali, ruxsatlar **rolga asoslangan** (RBAC)
 | Qism | Tanlov | Nega |
 |---|---|---|
 | Framework | FastAPI | async, avtomatik OpenAPI, Pydantic validatsiyasi |
-| DB | PostgreSQL 16 | CHECK/constraint, `timestamptz`, kelajakda to'liq matnli qidiruv |
+| DB | PostgreSQL 18 | CHECK/constraint, `timestamptz`, kelajakda to'liq matnli qidiruv |
 | ORM | SQLAlchemy 2.0 (async) | tipizatsiya (`Mapped`), async session |
 | Migratsiya | Alembic | sxema tarixi versiyalanadi |
 | Validatsiya | Pydantic v2 | kiruvchi/chiquvchi sxemalarni ajratish |
@@ -146,8 +146,8 @@ muddati  ──▶ 401 ──▶ POST /auth/refresh (refresh token) ──▶ ya
 ### Qoidalar
 
 1. Parol kamida **8 belgi**; javobda hech qachon `hashed_password` qaytmaydi.
-2. Login xatosida **bir xil** `401 "Invalid email or password"` — email mavjudligini oshkor qilmaslik uchun.
-3. `is_active = false` → login `403 "User is inactive"`.
+2. Login xatosida **bir xil** `401 "Email yoki parol noto'g'ri"` — email mavjudligini oshkor qilmaslik uchun.
+3. `is_active = false` → login `403 "Hisob bloklangan"`.
 4. `SECRET_KEY` faqat `.env`dan; kodda default qiymat **yo'q** (bo'lmasa ilova ishga tushmaydi).
 5. Parol hash — bcrypt; solishtirish `hmac.compare_digest` darajasidagi doimiy vaqtli funksiya orqali.
 
@@ -244,7 +244,8 @@ app/
 │   └── session.py     # async engine + sessionmaker
 ├── models/            # SQLAlchemy
 ├── schemas/           # Pydantic (Create / Update / Read)
-└── api/v1/            # endpointlar (auth, users, tasks)
+├── api/v1/            # endpointlar (auth, users, tasks)
+└── web/               # Jinja2 sahifalar + BFF proksi
 ```
 
 Qatlamlar yo'nalishi: `api → schemas → models`. Endpoint ichida SQL yozilmaydi,
@@ -260,13 +261,41 @@ model ichida HTTP tushunchasi (`HTTPException`) ishlatilmaydi.
 - [x] Rol faqat admin tomonidan beriladi
 - [x] `.env` git'ga tushmaydi, `SECRET_KEY` kodda yo'q
 - [x] SQL — ORM parametrlangan so'rovlar (SQL injection yo'q)
-- [x] Login/register'da rate limit (2-bosqich: `slowapi`)
+- [ ] Login/register'da rate limit (2-bosqich: `slowapi`)
 - [ ] HTTPS — deploy bosqichida (reverse proxy)
 - [ ] Refresh token rotation + revoke (2-bosqich)
 
 ---
 
-## 9. Keyingi qadamlar
+## 9. Web qatlam (BFF)
+
+UI alohida SPA emas — **server-rendered Jinja2** sahifalar + kichik BFF (backend
+for frontend) qatlami. Sabab: portfolio uchun bitta deploy, alohida frontend
+build va CORS muammolarisiz ishlaydi.
+
+```
+brauzer ──▶ /dashboard, /board (Jinja2)
+             │  httpx.AsyncClient + ASGITransport
+             ▼
+          /api/v1/*  (mavjud JSON API)
+
+brauzer ──▶ /web/api/tasks (proksi, faqat whitelist maydonlar)
+             │
+             ▼
+          /api/v1/tasks  (Bearer access token)
+```
+
+- Tokenlar **HttpOnly, SameSite=Lax** cookie'da; JavaScript ularni o'qiy olmaydi.
+- Access token muddati tugasa, `client.py` refresh token bilan yangilab, cookie'ni
+  qayta o'rnatadi.
+- Form va JSON amallarda **same-origin** tekshiriladi (CSRF himoyasi).
+- `next` parametri faqat ichki yo'llarga ruxsat beradi (open redirect yo'q).
+- Proksi faqat kerakli maydonlarni uzatadi; brauzer ixtiyoriy `user_id` yoki
+  `role` yubora olmaydi.
+- Tailwind CSS standalone CLI bilan build qilinadi (`scripts/build_css.ps1`),
+  Node.js talab qilinmaydi.
+
+## 10. Keyingi qadamlar
 
 1. **Kun 1** — skelet: `main.py`, `config.py`, `/health` ✅
 2. **Kun 2** — Postgres + `Base` + `users`/`tasks` modellari

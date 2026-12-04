@@ -1,0 +1,233 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-[13.5px] text-ink-900 antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #d5d9e2 transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-ink-200;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::selection {
+    @apply bg-primary-200/60 text-ink-900;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer components {
+  /* ------------------------------------------------------------------ cards */
+  .card {
+    @apply rounded-xl border border-line bg-white shadow-card;
+  }
+
+  .card-head {
+    @apply flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5;
+  }
+
+  /* ---------------------------------------------------------------- buttons */
+  .btn {
+    @apply inline-flex h-9 select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-sm {
+    @apply h-8 rounded-md px-2.5 text-xs;
+  }
+
+  .btn-primary {
+    @apply bg-ink-900 text-white hover:bg-ink-800 active:bg-ink-900;
+  }
+
+  .btn-accent {
+    @apply bg-primary-600 text-white hover:bg-primary-700;
+  }
+
+  .btn-outline {
+    @apply border border-line bg-white text-ink-700 hover:bg-ink-50;
+  }
+
+  .btn-ghost {
+    @apply text-ink-600 hover:bg-ink-100 hover:text-ink-900;
+  }
+
+  .btn-danger {
+    @apply bg-rose-600 text-white hover:bg-rose-700;
+  }
+
+  .btn-icon {
+    @apply inline-grid h-8 w-8 shrink-0 place-items-center rounded-md text-ink-400 transition-colors hover:bg-ink-100 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 disabled:pointer-events-none disabled:opacity-40;
+  }
+
+  /* ----------------------------------------------------------------- inputs */
+  .input {
+    @apply h-9 w-full rounded-lg border border-line bg-white px-3 text-[13px] text-ink-900 shadow-sm outline-none transition placeholder:text-ink-400 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10;
+  }
+
+  .textarea {
+    @apply min-h-[96px] w-full resize-y rounded-lg border border-line bg-white px-3 py-2.5 text-[13px] text-ink-900 shadow-sm outline-none transition placeholder:text-ink-400 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10;
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-medium text-ink-600;
+  }
+
+  .hint {
+    @apply mt-1.5 text-2xs leading-relaxed text-ink-400;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-2xs font-medium ring-1 ring-inset;
+  }
+
+  .kbd {
+    @apply rounded border border-line bg-ink-50 px-1.5 py-0.5 font-mono text-2xs text-ink-500;
+  }
+
+  .link {
+    @apply font-medium text-primary-600 underline-offset-2 hover:text-primary-700 hover:underline;
+  }
+
+  .avatar {
+    @apply inline-grid shrink-0 place-items-center rounded-full font-semibold;
+  }
+
+  /* --------------------------------------------------------------- navigation */
+  .nav-link {
+    @apply flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/20;
+  }
+
+  .nav-link-active {
+    @apply bg-primary-50 text-primary-700 hover:bg-primary-50 hover:text-primary-700;
+  }
+
+  .nav-icon {
+    @apply h-[18px] w-[18px] shrink-0 text-ink-400 transition-colors;
+  }
+
+  .nav-link:hover .nav-icon {
+    @apply text-ink-600;
+  }
+
+  .nav-link-active .nav-icon {
+    @apply text-primary-600;
+  }
+
+  /* ------------------------------------------------------------------ tables */
+  .th {
+    @apply whitespace-nowrap px-4 py-2.5 text-left text-2xs font-semibold uppercase tracking-[0.04em] text-ink-400;
+  }
+
+  .td {
+    @apply px-4 py-3 align-middle;
+  }
+
+  .task-row {
+    @apply transition-colors hover:bg-ink-50/60;
+  }
+
+  /* ------------------------------------------------------------------- kanban */
+  .column {
+    @apply flex min-h-[520px] flex-col rounded-xl border border-line bg-ink-50/60;
+  }
+
+  .kanban-card {
+    @apply cursor-grab rounded-lg border border-line bg-white p-3.5 shadow-card transition hover:border-ink-200 hover:shadow-soft active:cursor-grabbing;
+  }
+
+  .kanban-card.dragging {
+    @apply rotate-1 opacity-50;
+  }
+
+  .drop-active {
+    @apply rounded-lg bg-primary-50/70 ring-2 ring-inset ring-primary-400/30;
+  }
+
+  /* -------------------------------------------------------------------- auth */
+  .auth-tab {
+    @apply rounded-md px-3 py-1.5 text-xs font-medium text-ink-500 transition-colors hover:text-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30;
+  }
+
+  .auth-tab-active {
+    @apply bg-white text-ink-900 shadow-sm;
+  }
+
+  .auth-hero {
+    background-color: #0b0e15;
+    background-image:
+      radial-gradient(55rem 40rem at 110% -10%, rgba(79, 70, 229, 0.32), transparent 60%),
+      radial-gradient(40rem 30rem at -10% 110%, rgba(16, 185, 129, 0.14), transparent 60%),
+      linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: auto, auto, 46px 46px, 46px 46px;
+  }
+
+  /* ------------------------------------------------------------------ toasts */
+  .toast {
+    @apply pointer-events-auto flex animate-toast-in items-start gap-2.5 rounded-xl border border-line bg-white px-3.5 py-3 text-xs text-ink-700 shadow-pop;
+  }
+
+  .toast-icon {
+    @apply mt-0.5 h-4 w-4 shrink-0;
+  }
+
+  .toast-success .toast-icon {
+    @apply text-emerald-500;
+  }
+
+  .toast-error .toast-icon {
+    @apply text-rose-500;
+  }
+
+  .toast-info .toast-icon {
+    @apply text-indigo-500;
+  }
+
+  .toast-text {
+    @apply flex-1 leading-relaxed;
+  }
+
+  .toast-close {
+    @apply -mr-1 -mt-0.5 rounded p-1 text-ink-300 transition-colors hover:bg-ink-100 hover:text-ink-600;
+  }
+
+  .toast-close svg {
+    @apply h-3 w-3;
+  }
+
+  .toast-out {
+    animation: toast-out 0.16s ease-in forwards;
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
