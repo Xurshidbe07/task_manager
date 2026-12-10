@@ -1,0 +1,4 @@
+# Line endings: konteyner skriptlari Linux'da ishlaydi, shuning uchun LF.
+* text=auto
+*.sh text eol=lf
+Dockerfile text eol=lf

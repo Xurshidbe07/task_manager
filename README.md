@@ -1,5 +1,7 @@
 # TaskFlow — Task Management API
 
+[![CI](https://github.com/Xurshidbe07/task_manager/actions/workflows/ci.yml/badge.svg)](https://github.com/Xurshidbe07/task_manager/actions/workflows/ci.yml)
+
 Vazifalar boshqaruvi uchun to'liq loyiha: **FastAPI REST API** va uning ustida
 ishlaydigan **server-rendered web UI** (Jinja2 + Tailwind CSS).
 
@@ -39,7 +41,7 @@ Copy-Item .env.example .env
 # python -c "import secrets; print(secrets.token_urlsafe(48))"
 
 # 4. Ma'lumotlar bazasi (Docker bo'lsa; lokal PostgreSQL ham bo'ladi)
-docker compose up -d
+docker compose up -d db
 
 # 5. Migratsiyalar
 alembic upgrade head
@@ -112,10 +114,59 @@ Ro'yxat javobi: `{ "items": [...], "total": 42, "limit": 20, "offset": 0 }`.
 | `ruff check . --fix` | lint + avtomatik tuzatish |
 | `ruff format .` | formatlash |
 | `pytest` | testlar |
-| `pytest --cov=app --cov-report=term-missing` | coverage |
+| `pytest --cov=app --cov-report=term-missing` | testlar + coverage (≥85%) |
 | `alembic revision --autogenerate -m "msg"` | yangi migratsiya |
 | `alembic upgrade head` | migratsiyalarni qo'llash |
+| `docker compose up -d db` | faqat PostgreSQL (lokal ishlash uchun) |
+| `docker compose up --build` | API + UI + PostgreSQL konteynerda |
 | `.\scripts\build_css.ps1` | Tailwind CSS build |
+
+## Testlar
+
+Testlar alohida `task_manager_test` bazasida ishlaydi — baza avtomatik
+yaratiladi, PostgreSQL esa ishlab turishi kerak. Har bir test oldidan jadvallar
+`TRUNCATE` qilinadi, shuning uchun testlar bir-biriga ta'sir qilmaydi.
+
+Qamrov: auth oqimi, RBAC va egalik (boshqa odamning vazifasi — `404`), admin
+himoyasi, filtr/qidiruv/pagination, web sahifalar, `/web/api` proksi va CSRF.
+CI'da minimal qamrov chegarasi — **85%**.
+
+```powershell
+pytest
+pytest --cov=app --cov-report=term-missing
+```
+
+Boshqa test bazasini ko'rsatish:
+
+```powershell
+$env:TEST_DATABASE_URL = "postgresql+psycopg://postgres:parol@localhost:5433/task_manager_test"
+pytest
+```
+
+## Docker
+
+Butun tizimni bitta buyruq bilan ko'tarish:
+
+```powershell
+Copy-Item .env.example .env   # SECRET_KEY ni almashtiring
+docker compose up --build
+```
+
+- UI/API: http://127.0.0.1:8000
+- `app` konteyneri ishga tushishda `alembic upgrade head` ni bajaradi.
+- PostgreSQL hostda **5433**-portda ochiq (lokal `python run.py` uchun qulay).
+- HTTPS orqasida ishlatilsa `ENV=production` qiling — cookie'lar `Secure` bo'ladi.
+- Image root bo'lmagan `appuser` ostida ishlaydi va `/health` bo'yicha healthcheck'ga ega.
+
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) har `push` va pull request'da
+quyidagilarni tekshiradi:
+
+1. `ruff check` va `ruff format --check`;
+2. PostgreSQL 18 servisida `alembic upgrade head`;
+3. to'liq testlar + 85% qamrov chegarasi;
+4. `docker build` — image yig'ilishi.
 
 ## Tuzilma
 
@@ -133,6 +184,11 @@ app/
     ├── proxy.py         # /web/api/* JSON proksi
     ├── templates/       # Jinja2 sahifalar
     └── static/          # app.css, app.js, favicon
+
+tests/                   # pytest: API, RBAC, web, proksi, yordamchilar
+.github/workflows/       # CI (lint, migratsiya, testlar, docker build)
+Dockerfile               # production image (root bo'lmagan foydalanuvchi)
+docker-entrypoint.sh     # migratsiya + uvicorn
 ```
 
 ## Holat
@@ -143,7 +199,9 @@ app/
 - [x] Tasks CRUD: pagination, filtr, qidiruv, egalik tekshiruvi
 - [x] Admin: foydalanuvchilar ro'yxati, rol, bloklash, o'chirish
 - [x] Web UI: login/register, dashboard, Kanban, admin panel
-- [x] Testlar: security, JWT, web sahifalari va yordamchilar
+- [x] Testlar: API, RBAC, web sahifalar, proksi, CSRF (93% qamrov)
+- [x] GitHub Actions CI: lint, migratsiya, testlar, Docker build
+- [x] Docker: PostgreSQL 18 + app service, healthcheck
 - [ ] Refresh token rotation / revoke
 - [ ] Rate limiting (`slowapi`)
-- [ ] Docker image + CI/CD + deploy
+- [ ] Deploy (masalan, Fly.io / Render) va HTTPS

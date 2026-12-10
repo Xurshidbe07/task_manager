@@ -19,8 +19,12 @@ addopts = "-q"
 [tool.coverage.run]
 source = ["app"]
 branch = true
+# Windows-only event loop factory: run.py / Alembic ishlatadi, testlarda emas.
+omit = ["app/core/eventloop.py"]
 
 [tool.coverage.report]
+fail_under = 85
+show_missing = true
 exclude_lines = [
     "pragma: no cover",
     "if TYPE_CHECKING:",

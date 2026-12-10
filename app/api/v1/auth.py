@@ -94,10 +94,11 @@ async def refresh(data: RefreshRequest, db: AsyncSession = Depends(get_db)) -> T
             headers={"WWW-Authenticate": "Bearer"},
         ) from exc
 
-    if await db.get(User, user_id) is None:
+    user = await db.get(User, user_id)
+    if user is None or not user.is_active:
         raise HTTPException(
             status.HTTP_401_UNAUTHORIZED,
-            "Foydalanuvchi topilmadi",
+            "Foydalanuvchi topilmadi yoki faol emas",
             headers={"WWW-Authenticate": "Bearer"},
         )
 

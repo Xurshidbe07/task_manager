@@ -16,5 +16,25 @@ services:
       timeout: 3s
       retries: 10
 
+  app:
+    build:
+      context: .
+    container_name: taskapp
+    environment:
+      # Ichki tarmoqda db:5432 ishlatiladi, hostdagi 5433 emas.
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/task_manager
+      # HTTPS orqasida ishlatilsa ENV=production qilib qo'ying (Secure cookie).
+      ENV: ${ENV:-local}
+      DEBUG: ${DEBUG:-false}
+      # Majburiy: qiymat .env faylidan yoki muhitdan olinadi.
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY ni .env faylida yoki muhitda belgilang}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   pgdata:
