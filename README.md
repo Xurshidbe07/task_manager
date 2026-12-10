@@ -189,6 +189,40 @@ Nima avtomatik sozlanadi:
 Bepul reja cheklovlari: servis 15 daqiqa harakatsizlikdan keyin uxlaydi
 (birinchi ochilish ~50 soniya), PostgreSQL 30 kundan keyin muddati tugaydi.
 
+### Servis uxlab qolmasligi (keep-alive)
+
+Render bepul servisini faqat **tashqaridan** kelgan so'rov uyg'otadi, shuning
+uchun `/health` ga muntazam murojaat qiluvchi ikki variant bor:
+
+**1. GitHub Actions (bulutdan, kompyuter o'chiq bo'lsa ham ishlaydi)**
+
+`.github/workflows/keep-alive.yml` har 10 daqiqada `https://taskflow-xurshid.onrender.com/health`
+ga so'rov yuboradi. Workflow default branch'da bo'lishi kerak; qo'lda sinash uchun
+GitHub -> **Actions** -> **Keep-alive** -> **Run workflow**.
+
+Cheklovlar: GitHub cron'i 5-15 daqiqagacha kechikishi mumkin, repo 60 kun
+harakatsiz bo'lsa schedule o'chiriladi. Shuning uchun muhim bo'lsa, pastdagi
+bepul monitoring xizmatlaridan biri ishonchliroq.
+
+**2. Lokal skript (kompyuter yoniq bo'lganda)**
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.keep_alive
+```
+
+Skript `--interval` (standart 600 s), `--url`, `--timeout`, `--retries` va
+`--count` parametrlarini oladi. Sinov uchun:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.keep_alive --interval 15 --count 3
+```
+
+**3. Tashqi monitoring (eng ishonchli bepul variant)**
+
+[cron-job.org](https://cron-job.org) yoki [UptimeRobot](https://uptimerobot.com)
+da bepul hisob ochib, `https://taskflow-xurshid.onrender.com/health` manziliga
+5-10 daqiqalik interval qo'ying.
+
 ### Admin hisobi
 
 Ro'yxatdan o'tish har doim `user` beradi. Demo uchun admin kerak bo'lsa,
@@ -222,7 +256,7 @@ tests/                   # pytest: API, RBAC, web, proksi, yordamchilar
 Dockerfile               # production image (root bo'lmagan foydalanuvchi)
 docker-entrypoint.sh     # migratsiya + uvicorn
 render.yaml              # Render Blueprint (web servis + PostgreSQL)
-scripts/                 # build_css.ps1, promote_admin.py
+scripts/                 # build_css.ps1, promote_admin.py, keep_alive.py
 ```
 
 ## Holat
@@ -237,6 +271,7 @@ scripts/                 # build_css.ps1, promote_admin.py
 - [x] GitHub Actions CI: lint, migratsiya, testlar, Docker build
 - [x] Docker: PostgreSQL 18 + app service, healthcheck
 - [x] Render Blueprint: web servis + PostgreSQL (`render.yaml`)
+- [x] Keep-alive: GitHub Actions cron + `scripts/keep_alive.py`
 - [ ] Refresh token rotation / revoke
 - [ ] Rate limiting (`slowapi`)
 - [ ] Domen ulash / monitoring

@@ -1,0 +1,44 @@
+name: Keep-alive
+
+# Render bepul web servisi ~15 daqiqa harakatsizlikdan keyin uxlaydi.
+# Bu workflow har 10 daqiqada `/health` ga so'rov yuborib, servisni uyg'oq tutadi.
+# Eslatma: GitHub cron'i kechikishi mumkin (5-15 daqiqa) va repo 60 kun
+# harakatsiz bo'lsa, schedule avtomatik o'chiriladi.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-alive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    name: Servisni uyg'otish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: /health ga so'rov
+        env:
+          HEALTH_URL: https://taskflow-xurshid.onrender.com/health
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            echo "Urinish ${attempt}/3..."
+            code=$(curl -sS -o health.json -w '%{http_code}' --max-time 90 "$HEALTH_URL" || true)
+            cat health.json 2>/dev/null || true
+            echo
+            if [ "$code" = "200" ]; then
+              echo "Servis uyg'oq (HTTP 200)."
+              exit 0
+            fi
+            echo "HTTP ${code} — 20 soniyadan keyin qayta urinamiz."
+            sleep 20
+          done
+          echo "Servis javob bermadi." >&2
+          exit 1
