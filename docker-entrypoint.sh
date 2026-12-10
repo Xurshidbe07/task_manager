@@ -5,4 +5,9 @@ set -e
 echo "Alembic migratsiyalari qo'llanilmoqda..."
 alembic upgrade head
 
-exec uvicorn app.main:app --host 0.0.0.0 --port 8000
+# Render `PORT` beradi; lokal Docker'da esa standart 8000 ishlatiladi.
+exec uvicorn app.main:app \
+    --host 0.0.0.0 \
+    --port "${PORT:-8000}" \
+    --proxy-headers \
+    --forwarded-allow-ips="*"

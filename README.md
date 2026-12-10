@@ -168,6 +168,38 @@ quyidagilarni tekshiradi:
 3. to'liq testlar + 85% qamrov chegarasi;
 4. `docker build` — image yig'ilishi.
 
+## Render'ga deploy
+
+Repo'da `render.yaml` (Blueprint) bor: u web servis va PostgreSQL bazasini
+birgalikda yaratadi.
+
+1. [dashboard.render.com](https://dashboard.render.com) → **New +** → **Blueprint**.
+2. GitHub repo'ni ulang: `Xurshidbe07/task_manager`.
+3. Render `render.yaml` ni o'qiydi → **Apply**.
+4. Build tugagach havola ochiladi: `https://taskflow-xurshid.onrender.com`.
+
+Nima avtomatik sozlanadi:
+
+- `SECRET_KEY` — Render generatsiya qiladi;
+- `DATABASE_URL` — bazadan olinadi va `postgresql+psycopg://` ga o'giriladi;
+- `ENV=production` — cookie'lar `Secure` (HTTPS) bo'ladi;
+- `alembic upgrade head` — konteyner ishga tushishda bajariladi;
+- health check — `/health`.
+
+Bepul reja cheklovlari: servis 15 daqiqa harakatsizlikdan keyin uxlaydi
+(birinchi ochilish ~50 soniya), PostgreSQL 30 kundan keyin muddati tugaydi.
+
+### Admin hisobi
+
+Ro'yxatdan o'tish har doim `user` beradi. Demo uchun admin kerak bo'lsa,
+Render → **taskflow-db** → **External Database URL** ni oling va lokal
+kompyuterdan bajaring:
+
+```powershell
+$env:DATABASE_URL = "postgresql://taskflow:...@.../task_manager"
+.\.venv\Scripts\python.exe -m scripts.promote_admin siz@example.com
+```
+
 ## Tuzilma
 
 ```
@@ -189,6 +221,8 @@ tests/                   # pytest: API, RBAC, web, proksi, yordamchilar
 .github/workflows/       # CI (lint, migratsiya, testlar, docker build)
 Dockerfile               # production image (root bo'lmagan foydalanuvchi)
 docker-entrypoint.sh     # migratsiya + uvicorn
+render.yaml              # Render Blueprint (web servis + PostgreSQL)
+scripts/                 # build_css.ps1, promote_admin.py
 ```
 
 ## Holat
@@ -202,6 +236,7 @@ docker-entrypoint.sh     # migratsiya + uvicorn
 - [x] Testlar: API, RBAC, web sahifalar, proksi, CSRF (93% qamrov)
 - [x] GitHub Actions CI: lint, migratsiya, testlar, Docker build
 - [x] Docker: PostgreSQL 18 + app service, healthcheck
+- [x] Render Blueprint: web servis + PostgreSQL (`render.yaml`)
 - [ ] Refresh token rotation / revoke
 - [ ] Rate limiting (`slowapi`)
-- [ ] Deploy (masalan, Fly.io / Render) va HTTPS
+- [ ] Domen ulash / monitoring

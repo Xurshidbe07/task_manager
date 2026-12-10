@@ -1,0 +1,38 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Render dashboard -> New + -> Blueprint -> repo'ni tanlang.
+
+services:
+  - type: web
+    name: taskflow-xurshid
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      # Render xavfsiz qiymatni o'zi generatsiya qiladi.
+      - key: SECRET_KEY
+        generateValue: true
+      # Blueprint bazani yaratadi va URL'ni avtomatik ulaydi.
+      # `postgresql://` -> `postgresql+psycopg://` ga ilova o'zi o'giradi.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: taskflow-db
+          property: connectionString
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "30"
+      - key: REFRESH_TOKEN_EXPIRE_DAYS
+        value: "7"
+      - key: PASSWORD_MIN_LENGTH
+        value: "8"
+
+databases:
+  - name: taskflow-db
+    databaseName: task_manager
+    user: taskflow
+    plan: free
+    region: frankfurt

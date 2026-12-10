@@ -1,6 +1,6 @@
 """Application settings loaded from environment / .env file."""
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,6 +27,19 @@ class Settings(BaseSettings):
     # --- Database ---
     DATABASE_URL: str = "postgresql+psycopg://postgres:CHANGE_ME@localhost:5433/task_manager"
     DB_ECHO: bool = False
+
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def _normalize_database_url(cls, value: str) -> str:
+        """Render/Heroku beradigan URL'ni psycopg drayveriga moslaydi.
+
+        Render `postgresql://...` (yoki eski `postgres://...`) beradi, SQLAlchemy
+        esa drayverni aniq ko'rsatishni talab qiladi: `postgresql+psycopg://...`.
+        """
+        for prefix in ("postgres://", "postgresql://"):
+            if value.startswith(prefix):
+                return "postgresql+psycopg://" + value[len(prefix) :]
+        return value
 
     # --- Security ---
     SECRET_KEY: str = Field(min_length=32)
