@@ -37,7 +37,7 @@ async def test_index_redirects_by_session(client: httpx.AsyncClient, user_factor
 async def test_login_page_and_notice(client: httpx.AsyncClient) -> None:
     page = await client.get("/login")
     assert page.status_code == 200
-    assert "TaskFlow" in page.text
+    assert "TaskFlow UZ" in page.text
     assert 'name="password"' in page.text
 
     register = await client.get("/login", params={"mode": "register"})

@@ -1,6 +1,8 @@
-# TaskFlow — Task Management API
+# TaskFlow UZ — Task Management API
 
 [![CI](https://github.com/Xurshidbe07/task_manager/actions/workflows/ci.yml/badge.svg)](https://github.com/Xurshidbe07/task_manager/actions/workflows/ci.yml)
+
+**Jonli demo:** https://taskflow-xurshid.onrender.com
 
 Vazifalar boshqaruvi uchun to'liq loyiha: **FastAPI REST API** va uning ustida
 ishlaydigan **server-rendered web UI** (Jinja2 + Tailwind CSS).

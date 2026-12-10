@@ -42,7 +42,7 @@ STATUS_META: dict[str, dict[str, str]] = {
 }
 
 ROLE_LABELS = {"user": "Foydalanuvchi", "admin": "Administrator"}
-APP_NAME = "TaskFlow"
+APP_NAME = "TaskFlow UZ"
 
 _AVATAR_CLASSES = (
     "bg-indigo-100 text-indigo-700",

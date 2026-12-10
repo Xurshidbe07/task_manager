@@ -1,4 +1,4 @@
-/* TaskFlow UI — dependency-free interactions. */
+/* TaskFlow UZ UI — dependency-free interactions. */
 (() => {
   "use strict";
 
@@ -591,7 +591,7 @@
       else url.searchParams.delete("mode");
       window.history.replaceState({}, "", url);
 
-      const appName = document.title.split(" · ")[1] || "TaskFlow";
+      const appName = document.title.split(" · ")[1] || "TaskFlow UZ";
       document.title = `${mode === "register" ? "Ro'yxatdan o'tish" : "Kirish"} · ${appName}`;
     }
 

@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     )
 
     # --- General ---
-    APP_NAME: str = "Task Management API"
+    APP_NAME: str = "TaskFlow UZ API"
     ENV: str = "local"
     DEBUG: bool = True
     API_V1_PREFIX: str = "/api/v1"

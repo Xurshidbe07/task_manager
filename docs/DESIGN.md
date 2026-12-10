@@ -1,4 +1,4 @@
-# Task Management API — tizim dizayni
+# TaskFlow UZ — tizim dizayni
 
 Bu hujjat kod yozishdan **oldin** qabul qilingan qarorlarni qayd etadi. Har bir qaror
 intervyuda asoslab berilishi kerak — shuning uchun "nima" bilan birga **"nega"** ham yozilgan.
