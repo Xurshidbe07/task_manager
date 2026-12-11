@@ -7,7 +7,7 @@ from pathlib import Path
 import httpx
 from fastapi import FastAPI, Request
 from fastapi.exception_handlers import http_exception_handler
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -72,6 +72,49 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 app.include_router(api_router)
 app.include_router(web_router)
 app.include_router(web_api_router)
+
+
+def _site_base(request: Request) -> str:
+    """Saytning to'liq manzili (Render'da `--proxy-headers` bilan to'g'ri keladi)."""
+    return str(request.base_url).rstrip("/")
+
+
+@app.get("/robots.txt", include_in_schema=False)
+async def robots_txt(request: Request) -> PlainTextResponse:
+    """Qidiruv botlari uchun qoidalar va sitemap manzili."""
+    body = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "\n"
+        "# Shaxsiy sahifalar va API indekslanmaydi\n"
+        "Disallow: /api/\n"
+        "Disallow: /web/api/\n"
+        "Disallow: /admin/\n"
+        "Disallow: /dashboard\n"
+        "Disallow: /board\n"
+        "\n"
+        f"Sitemap: {_site_base(request)}/sitemap.xml\n"
+    )
+    return PlainTextResponse(body, headers={"Cache-Control": "public, max-age=3600"})
+
+
+@app.get("/sitemap.xml", include_in_schema=False)
+async def sitemap_xml(request: Request) -> Response:
+    """Ommaviy sahifalar ro'yxati (login talab qilmaydiganlar)."""
+    base = _site_base(request)
+    pages = ("/", "/login", "/docs")
+    urls = "".join(f"  <url><loc>{base}{page}</loc></url>\n" for page in pages)
+    body = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{urls}"
+        "</urlset>\n"
+    )
+    return Response(
+        content=body,
+        media_type="application/xml",
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
 
 
 @app.middleware("http")
