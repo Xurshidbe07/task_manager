@@ -12,6 +12,7 @@ ishlaydigan **server-rendered web UI** (Jinja2 + Tailwind CSS).
 - **Vazifalar CRUD** — pagination, status filtri, qidiruv, saralash, statistika
 - **Kanban taxtasi** — drag & drop bilan status o'zgartirish
 - **Admin panel** — rol berish, bloklash, o'chirish (o'zini himoya qilish bilan)
+- **Portfolio sahifasi** — `/portfolio`, ommaviy: loyiha, ko'nikmalar va aloqa
 - **PostgreSQL + Alembic** — sxema migratsiyalar bilan versiyalanadi
 
 > Tizim dizayni va qabul qilingan qarorlar: [`docs/DESIGN.md`](docs/DESIGN.md)
@@ -248,7 +249,7 @@ app/
 ├── api/v1/              # auth, users, tasks
 └── web/                 # server-rendered UI
     ├── client.py        # cookie sessiya, refresh, safe redirect
-    ├── router.py        # /login, /dashboard, /board, /admin
+    ├── router.py        # /login, /dashboard, /board, /admin, /portfolio
     ├── proxy.py         # /web/api/* JSON proksi
     ├── templates/       # Jinja2 sahifalar
     └── static/          # app.css, app.js, favicon
@@ -269,6 +270,7 @@ scripts/                 # build_css.ps1, promote_admin.py, keep_alive.py
 - [x] Tasks CRUD: pagination, filtr, qidiruv, egalik tekshiruvi
 - [x] Admin: foydalanuvchilar ro'yxati, rol, bloklash, o'chirish
 - [x] Web UI: login/register, dashboard, Kanban, admin panel
+- [x] Portfolio sahifasi: `/portfolio` (+ `robots.txt`, `sitemap.xml`)
 - [x] Testlar: API, RBAC, web sahifalar, proksi, CSRF (93% qamrov)
 - [x] GitHub Actions CI: lint, migratsiya, testlar, Docker build
 - [x] Docker: PostgreSQL 18 + app service, healthcheck

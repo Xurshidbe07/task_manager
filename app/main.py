@@ -102,7 +102,7 @@ async def robots_txt(request: Request) -> PlainTextResponse:
 async def sitemap_xml(request: Request) -> Response:
     """Ommaviy sahifalar ro'yxati (login talab qilmaydiganlar)."""
     base = _site_base(request)
-    pages = ("/", "/login", "/docs")
+    pages = ("/", "/login", "/portfolio", "/docs")
     urls = "".join(f"  <url><loc>{base}{page}</loc></url>\n" for page in pages)
     body = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'

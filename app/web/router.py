@@ -108,6 +108,12 @@ async def index(request: Request) -> Response:
     return RedirectResponse("/dashboard", status_code=303)
 
 
+@router.get("/portfolio", response_class=HTMLResponse)
+async def portfolio_page(request: Request) -> Response:
+    """Ommaviy portfolio sahifasi (login talab qilinmaydi)."""
+    return _render(request, "portfolio.html", {})
+
+
 @router.get("/login", response_class=HTMLResponse)
 async def login_page(
     request: Request,
